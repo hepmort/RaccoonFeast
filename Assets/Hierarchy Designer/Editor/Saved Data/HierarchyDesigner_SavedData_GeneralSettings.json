@@ -1,0 +1,28 @@
+{
+    "LayoutMode": 2,
+    "TreeMode": 0,
+    "EnableGameObjectMainIcon": true,
+    "EnableGameObjectComponentIcons": false,
+    "EnableHierarchyTree": false,
+    "EnableGameObjectTag": false,
+    "EnableGameObjectLayer": false,
+    "EnableHierarchyRows": false,
+    "EnableHierarchyLines": false,
+    "EnableHierarchyButtons": false,
+    "EnableHeaderUtilities": false,
+    "EnableMajorShortcuts": false,
+    "DisableHierarchyDesignerDuringPlayMode": false,
+    "ExcludeFolderProperties": true,
+    "ExcludedComponents": [
+        "Transform",
+        "RectTransform",
+        "CanvasRenderer"
+    ],
+    "MaximumComponentIconsAmount": 10,
+    "ExcludedTags": [
+        "Untagged"
+    ],
+    "ExcludedLayers": [
+        "Default"
+    ]
+}
