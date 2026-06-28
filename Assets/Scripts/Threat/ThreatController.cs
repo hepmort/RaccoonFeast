@@ -10,6 +10,7 @@ namespace RaccoonFeast
         [Header("References")]
         [SerializeField] private Rigidbody2D rb;
         [SerializeField] private Animator anim;
+        [SerializeField] private ThreatVisionCone visionCone;
 
         [Header("Movement")]
         [SerializeField] private float chaseSpeed = 4.8f;
@@ -52,6 +53,7 @@ namespace RaccoonFeast
         {
             rb = GetComponent<Rigidbody2D>();
             anim = GetComponentInChildren<Animator>();
+            visionCone = GetComponentInChildren<ThreatVisionCone>();
         }
 
         private void Awake()
@@ -62,11 +64,18 @@ namespace RaccoonFeast
             if (anim == null)
                 anim = GetComponentInChildren<Animator>();
 
+            if (visionCone == null)
+                visionCone = GetComponentInChildren<ThreatVisionCone>();
+
             startPosition = rb.position;
 
             ConfigureRigidbody();
             CacheAnimatorParameters();
-            SetState(ThreatState.Sleeping);
+
+            if (visionCone != null)
+                visionCone.SetVisionActive(false);
+
+            SetState(ThreatState.Sleeping, true);
         }
 
         private void OnEnable()
@@ -153,12 +162,12 @@ namespace RaccoonFeast
 
             chaseTimer = chaseDuration;
             targetRefreshTimer = 0f;
-            currentTarget = FindClosestPlayer();
+            currentTarget = null;
 
             SetState(ThreatState.Chasing);
 
             if (debugLogs)
-                Debug.Log("[Threat] Wake up!", this);
+                Debug.Log("[Threat] Wake up! Vision cone active.", this);
         }
 
         private void UpdateChase()
@@ -169,18 +178,28 @@ namespace RaccoonFeast
             if (targetRefreshTimer <= 0f)
             {
                 targetRefreshTimer = targetRefreshRate;
-                currentTarget = FindClosestPlayer();
+                currentTarget = FindVisiblePlayer();
             }
 
             if (chaseTimer <= 0f)
             {
+                currentTarget = null;
                 SetState(ThreatState.Returning);
                 return;
             }
 
             if (currentTarget == null)
             {
-                SetState(ThreatState.Returning);
+                StopMovement();
+                return;
+            }
+
+            PlayerHideController hideController = currentTarget.GetComponent<PlayerHideController>();
+
+            if (hideController != null && hideController.IsHidden)
+            {
+                currentTarget = null;
+                StopMovement();
                 return;
             }
 
@@ -199,6 +218,14 @@ namespace RaccoonFeast
             }
 
             MoveTowards(startPosition, returnSpeed);
+        }
+
+        private PlayerController FindVisiblePlayer()
+        {
+            if (visionCone != null)
+                return visionCone.FindClosestVisiblePlayer();
+
+            return null;
         }
 
         private void MoveTowards(Vector2 targetPosition, float speed)
@@ -230,37 +257,6 @@ namespace RaccoonFeast
             rb.velocity = Vector2.zero;
 #endif
             rb.angularVelocity = 0f;
-        }
-
-        private PlayerController FindClosestPlayer()
-        {
-            PlayerController[] players = FindObjectsOfType<PlayerController>();
-
-            PlayerController closest = null;
-            float closestDistanceSqr = float.MaxValue;
-
-            for (int i = 0; i < players.Length; i++)
-            {
-                PlayerController player = players[i];
-
-                if (player == null)
-                    continue;
-
-                PlayerHideController hideController = player.GetComponent<PlayerHideController>();
-
-                if (hideController != null && hideController.IsHidden)
-                    continue;
-
-                float distanceSqr = ((Vector2)player.transform.position - rb.position).sqrMagnitude;
-
-                if (distanceSqr < closestDistanceSqr)
-                {
-                    closestDistanceSqr = distanceSqr;
-                    closest = player;
-                }
-            }
-
-            return closest;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -322,9 +318,9 @@ namespace RaccoonFeast
                 player.SetCanMove(true);
         }
 
-        private void SetState(ThreatState newState)
+        private void SetState(ThreatState newState, bool force = false)
         {
-            if (state == newState)
+            if (!force && state == newState)
                 return;
 
             state = newState;
@@ -333,6 +329,17 @@ namespace RaccoonFeast
 
             if (anim != null && hasIsAwake)
                 anim.SetBool(isAwakeHash, awake);
+
+            if (state == ThreatState.Chasing)
+            {
+                if (visionCone != null)
+                    visionCone.SetVisionActive(true);
+            }
+            else
+            {
+                if (visionCone != null)
+                    visionCone.SetVisionActive(false);
+            }
 
             if (state == ThreatState.Sleeping)
                 SetMovingAnimation(false);
