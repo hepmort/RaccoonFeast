@@ -28,8 +28,16 @@ namespace RaccoonFeast
         public float MaxNoise => maxNoise;
         public float Noise01 => maxNoise <= 0f ? 0f : Mathf.Clamp01(currentNoise / maxNoise);
 
+        public Vector2 LastNoisePosition { get; private set; }
+        public bool HasLastNoisePosition { get; private set; }
+
         public event Action<float, float> NoiseChanged;
+
+        // Viejo evento, lo dejamos para compatibilidad.
         public event Action NoiseFull;
+
+        // Nuevo evento con posición.
+        public event Action<Vector2> NoiseFullAtPosition;
 
         private bool hasTriggeredFullNoise;
 
@@ -110,7 +118,26 @@ namespace RaccoonFeast
                 ResetNoise();
         }
 
-        public void AddNoise(float amount, PlayerStats sourcePlayer = null)
+        // Compatibilidad: si algún script viejo llama AddNoise sin posición,
+        // usamos Vector2.zero como fallback.
+        public void AddNoise(float amount)
+        {
+            AddNoise(amount, Vector2.zero, null, false);
+        }
+
+        // Compatibilidad con tu PlayerInteractor anterior.
+        public void AddNoise(float amount, PlayerStats sourcePlayer)
+        {
+            AddNoise(amount, Vector2.zero, sourcePlayer, false);
+        }
+
+        // Nueva versión correcta: ruido con posición.
+        public void AddNoise(float amount, Vector2 noisePosition, PlayerStats sourcePlayer = null)
+        {
+            AddNoise(amount, noisePosition, sourcePlayer, true);
+        }
+
+        private void AddNoise(float amount, Vector2 noisePosition, PlayerStats sourcePlayer, bool hasPosition)
         {
             if (amount <= 0f)
                 return;
@@ -123,13 +150,33 @@ namespace RaccoonFeast
             if (currentNoise > maxNoise)
                 currentNoise = maxNoise;
 
+            if (hasPosition)
+            {
+                LastNoisePosition = noisePosition;
+                HasLastNoisePosition = true;
+            }
+
             if (sourcePlayer != null)
                 sourcePlayer.RegisterNoise(Mathf.RoundToInt(amount));
 
             if (debugLogs)
             {
                 string sourceName = sourcePlayer != null ? sourcePlayer.PlayerDisplayName : "World";
-                Debug.Log($"[Noise] +{amount:0} by {sourceName} | {currentNoise:0}/{maxNoise:0}", this);
+
+                if (hasPosition)
+                {
+                    Debug.Log(
+                        $"[Noise] +{amount:0} by {sourceName} at {noisePosition} | {currentNoise:0}/{maxNoise:0}",
+                        this
+                    );
+                }
+                else
+                {
+                    Debug.Log(
+                        $"[Noise] +{amount:0} by {sourceName} | {currentNoise:0}/{maxNoise:0}",
+                        this
+                    );
+                }
             }
 
             NotifyNoiseChanged();
@@ -138,11 +185,19 @@ namespace RaccoonFeast
             {
                 hasTriggeredFullNoise = true;
 
+                Vector2 fullNoisePosition = hasPosition ? noisePosition : LastNoisePosition;
+
                 if (debugLogs)
-                    Debug.Log("[Noise] Noise is full!", this);
+                    Debug.Log($"[Noise] Noise is full! Target position: {fullNoisePosition}", this);
 
                 OnNoiseFull?.Invoke();
+
+                // Evento viejo.
                 NoiseFull?.Invoke();
+
+                // Evento nuevo.
+                if (hasPosition || HasLastNoisePosition)
+                    NoiseFullAtPosition?.Invoke(fullNoisePosition);
             }
         }
 
@@ -160,6 +215,10 @@ namespace RaccoonFeast
         {
             currentNoise = 0f;
             hasTriggeredFullNoise = false;
+
+            HasLastNoisePosition = false;
+            LastNoisePosition = Vector2.zero;
+
             NotifyNoiseChanged();
         }
 

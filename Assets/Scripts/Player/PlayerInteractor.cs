@@ -234,7 +234,7 @@ namespace RaccoonFeast
             LootItem lootItem = objectToDrop.GetComponent<LootItem>();
 
             if (lootItem != null && NoiseManager.Instance != null)
-                NoiseManager.Instance.AddNoise(lootItem.NoiseOnDrop, playerStats);
+                NoiseManager.Instance.AddNoise(lootItem.NoiseOnDrop, dropPosition, playerStats);
 
             if (playerStats != null)
                 playerStats.RegisterDrop(objectToDrop);

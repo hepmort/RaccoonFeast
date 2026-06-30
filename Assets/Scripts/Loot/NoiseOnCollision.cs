@@ -60,8 +60,12 @@ namespace RaccoonFeast
 
             lastNoiseTime = Time.time;
 
-            NoiseManager.Instance.AddNoise(finalNoise);
+            Vector2 noisePosition = transform.position;
 
+            if (collision.contactCount > 0)
+                noisePosition = collision.GetContact(0).point;
+
+            NoiseManager.Instance.AddNoise(finalNoise, noisePosition);
             if (debugLogs)
             {
                 Debug.Log(

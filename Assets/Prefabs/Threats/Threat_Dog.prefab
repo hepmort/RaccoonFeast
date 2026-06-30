@@ -123,6 +123,37 @@ Transform:
   - {fileID: 1404284825695981626}
   m_Father: {fileID: 3198988173822804789}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2443822702552708621
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 547223686148983262}
+  m_Layer: 0
+  m_Name: CarryPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 8418204508859773708, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &547223686148983262
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2443822702552708621}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3198988173822804789}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2533489492453612797
 GameObject:
   m_ObjectHideFlags: 0
@@ -250,12 +281,8 @@ GameObject:
   - component: {fileID: 5806263387767793730}
   - component: {fileID: 5230627842751096195}
   - component: {fileID: 1783609145489149747}
-  - component: {fileID: 2973117487598682583}
-  - component: {fileID: 681557188754395258}
-  - component: {fileID: 5565299774308927009}
-  - component: {fileID: 3957806798223810807}
-  - component: {fileID: 6574531761375590213}
-  - component: {fileID: 7516395952917010861}
+  - component: {fileID: 8815988636241680293}
+  - component: {fileID: 833852052818125128}
   m_Layer: 0
   m_Name: ThreatController
   m_TagString: Untagged
@@ -278,6 +305,8 @@ Transform:
   m_Children:
   - {fileID: 8750573631667727633}
   - {fileID: 6679386603201620420}
+  - {fileID: 547223686148983262}
+  - {fileID: 5736881410665518188}
   m_Father: {fileID: 8546799918542673540}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &5806263387767793730
@@ -342,7 +371,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.84
+  m_Radius: 0.75
 --- !u!114 &1783609145489149747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -358,35 +387,141 @@ MonoBehaviour:
   rb: {fileID: 5806263387767793730}
   anim: {fileID: 0}
   visionCone: {fileID: 6738086109528620386}
-  chaseSpeed: 4.8
-  returnSpeed: 3.5
+  collisionMotor: {fileID: 8815988636241680293}
+  pathAgent: {fileID: 833852052818125128}
+  lookRoot: {fileID: 0}
+  rotateLookRootOnZ: 1
+  lookRotateSpeed: 720
   stopDistance: 0.15
-  chaseDuration: 8
-  targetRefreshRate: 0.25
+  capturedPlayerCarryPoint: {fileID: 547223686148983262}
   stunDuration: 1.5
   catchCooldown: 1
   isAwakeParameter: isAwake
   isMovingParameter: isMoving
-  debugLogs: 1
---- !u!114 &2973117487598682583
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5616582281436369224}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f0967a4f097e2cf438730a391aa83b25, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatBehaviourStack
+  currentBehaviourIndex: -1
+  currentBehaviourName: None
+  currentStateName: Sleeping
   behaviours:
-  - {fileID: 681557188754395258}
-  - {fileID: 5565299774308927009}
-  - {fileID: 3957806798223810807}
-  - {fileID: 6574531761375590213}
-  - {fileID: 7516395952917010861}
---- !u!114 &681557188754395258
+  - rid: 8640677750537977956
+  - rid: 8640677750537977960
+  - rid: 8640677750537977957
+  - rid: 8640677750537977958
+  - rid: 8640677750537977959
+  debugLogs: 1
+  references:
+    version: 2
+    RefIds:
+    - rid: 8640677750537977956
+      type: {class: RFCaptureCaughtPlayerBehaviour, ns: RaccoonFeast, asm: Assembly-CSharp}
+      data:
+        ignoreBehaviour: 0
+        Name: Capture Caught Player
+        minTimeInBehaviour: 0
+        visionActiveWhileInBehaviour: 0
+        lookForPlayersWhileInBehaviour: 0
+        onBehaviourEntered:
+          m_PersistentCalls:
+            m_Calls: []
+        onBehaviourExited:
+          m_PersistentCalls:
+            m_Calls: []
+        deliveryPoint: {fileID: 7712927403273224157}
+        releasePoint: {fileID: 0}
+        carryPointOverride: {fileID: 0}
+        carriedPlayerLocalOffset: {x: 0, y: 0}
+        matchCarryPointRotation: 0
+        carrySpeed: 3.8
+        arriveDistance: 0.2
+        disablePlayerMovementWhileCaptured: 1
+        restorePlayerMovementOnRelease: 1
+        stunPlayerAfterRelease: 1
+        stunAfterReleaseDuration: 2
+        ignoreReleasedPlayerDuration: 1.25
+        afterDeliveryAction: 1
+        onCaptureStarted:
+          m_PersistentCalls:
+            m_Calls: []
+        onDelivered:
+          m_PersistentCalls:
+            m_Calls: []
+        onCaptureFinished:
+          m_PersistentCalls:
+            m_Calls: []
+    - rid: 8640677750537977957
+      type: {class: RFChaseVisiblePlayerBehaviour, ns: RaccoonFeast, asm: Assembly-CSharp}
+      data:
+        ignoreBehaviour: 0
+        Name: Chase Visible Player
+        minTimeInBehaviour: 0
+        visionActiveWhileInBehaviour: 1
+        lookForPlayersWhileInBehaviour: 1
+        onBehaviourEntered:
+          m_PersistentCalls:
+            m_Calls: []
+        onBehaviourExited:
+          m_PersistentCalls:
+            m_Calls: []
+        speed: 4.8
+        loseSightGraceTime: 0.8
+        chaseLastKnownPosition: 1
+    - rid: 8640677750537977958
+      type: {class: RFInvestigateNoiseBehaviour, ns: RaccoonFeast, asm: Assembly-CSharp}
+      data:
+        ignoreBehaviour: 0
+        Name: Investigate Noise
+        minTimeInBehaviour: 0
+        visionActiveWhileInBehaviour: 1
+        lookForPlayersWhileInBehaviour: 1
+        onBehaviourEntered:
+          m_PersistentCalls:
+            m_Calls: []
+        onBehaviourExited:
+          m_PersistentCalls:
+            m_Calls: []
+        speed: 4
+        arriveDistance: 0.35
+        lookAtNoiseTarget: 1
+    - rid: 8640677750537977959
+      type: {class: RFSearchAroundBehaviour, ns: RaccoonFeast, asm: Assembly-CSharp}
+      data:
+        ignoreBehaviour: 0
+        Name: Search Around
+        minTimeInBehaviour: 0
+        visionActiveWhileInBehaviour: 1
+        lookForPlayersWhileInBehaviour: 1
+        onBehaviourEntered:
+          m_PersistentCalls:
+            m_Calls: []
+        onBehaviourExited:
+          m_PersistentCalls:
+            m_Calls: []
+        searchDuration: 3
+        lookStepDuration: 0.45
+        searchAngles:
+        - 0
+        - 45
+        - -45
+        - 90
+        - -90
+        - 180
+    - rid: 8640677750537977960
+      type: {class: RFReturnHomeBehaviour, ns: RaccoonFeast, asm: Assembly-CSharp}
+      data:
+        ignoreBehaviour: 0
+        Name: Return Home
+        minTimeInBehaviour: 0
+        visionActiveWhileInBehaviour: 0
+        lookForPlayersWhileInBehaviour: 0
+        onBehaviourEntered:
+          m_PersistentCalls:
+            m_Calls: []
+        onBehaviourExited:
+          m_PersistentCalls:
+            m_Calls: []
+        speed: 3.5
+        arriveDistance: 0.15
+        sleepWhenArrived: 1
+--- !u!114 &8815988636241680293
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -395,15 +530,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 5616582281436369224}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b75a25326d1c7d74b91a58dcee1671ce, type: 3}
+  m_Script: {fileID: 11500000, guid: e9d03f592651abe4ebc02a17045b4906, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatLookController
-  behaviourType: 2
-  executionOrder: 20
-  lookRoot: {fileID: 3198988173822804789}
-  rotateOnZ: 1
-  rotateSpeed: 720
---- !u!114 &5565299774308927009
+  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatCollisionMotor
+  rb: {fileID: 5806263387767793730}
+  mainCollider: {fileID: 5230627842751096195}
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 512
+  skinWidth: 0.025
+  slideAlongWalls: 1
+  maxSlideIterations: 2
+  ignoreTriggers: 1
+  ignoreOwnChildColliders: 1
+  debugLogs: 1
+  drawDebug: 1
+--- !u!114 &833852052818125128
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -412,71 +554,28 @@ MonoBehaviour:
   m_GameObject: {fileID: 5616582281436369224}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 025a9e025c075ee40a975e89133e0148, type: 3}
+  m_Script: {fileID: 11500000, guid: 354633140b5ecc74398fee4217ba6d56, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatInvestigateNoiseBehaviour
-  behaviourType: 3
-  executionOrder: 30
-  arriveDistance: 0.35
-  investigateSpeed: 4
-  lookAtNoiseTarget: 1
---- !u!114 &3957806798223810807
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5616582281436369224}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63829cf3ad1f942449af5eb12475504c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatSearchAroundBehaviour
-  behaviourType: 4
-  executionOrder: 40
-  searchDuration: 3
-  lookStepDuration: 0.5
-  searchAngles:
-  - 0
-  - 45
-  - -45
-  - 90
-  - -90
-  - 180
---- !u!114 &6574531761375590213
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5616582281436369224}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44d26fa110f8dc14cbe969a187653350, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatChaseVisiblePlayerBehaviour
-  behaviourType: 5
-  executionOrder: 50
-  chaseSpeed: 4.8
-  loseSightGraceTime: 0.8
-  chaseLastKnownPosition: 1
---- !u!114 &7516395952917010861
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5616582281436369224}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 021827cd3dabab149a527397aa6e5722, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatReturnHomeBehaviour
-  behaviourType: 6
-  executionOrder: 60
-  returnSpeed: 3.5
-  arriveDistance: 0.15
-  disableVisionWhileReturning: 1
+  m_EditorClassIdentifier: Assembly-CSharp::RaccoonFeast.ThreatPathAgent2D
+  collisionMotor: {fileID: 8815988636241680293}
+  rb: {fileID: 5806263387767793730}
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 512
+  bodyRadius: 1
+  cellSize: 0.5
+  maxSearchCells: 30
+  allowDiagonalMovement: 1
+  preventCornerCutting: 1
+  repathInterval: 0.25
+  targetMoveRepathDistance: 0.35
+  stuckRepathTime: 0.35
+  stuckMoveThreshold: 0.01
+  waypointArriveDistance: 0.12
+  skipWaypointDistance: 0.18
+  preferDirectPath: 1
+  drawGizmos: 1
+  debugLogs: 0
 --- !u!1 &5842701319785179237
 GameObject:
   m_ObjectHideFlags: 0
@@ -501,12 +600,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5842701319785179237}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3198988173822804789}
+  - {fileID: 7712927403273224157}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6739116717890640927
@@ -599,3 +699,102 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &6994983521578069570
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7712927403273224157}
+  m_Layer: 0
+  m_Name: DeliveryPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 7174288486110832750, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7712927403273224157
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6994983521578069570}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -4.12, y: 3.26, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8546799918542673540}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7784738564107251705
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5736881410665518188}
+  - component: {fileID: 4787924660111787468}
+  m_Layer: 0
+  m_Name: BodyCollider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &5736881410665518188
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7784738564107251705}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3198988173822804789}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!58 &4787924660111787468
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7784738564107251705}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Radius: 0.58
